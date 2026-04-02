@@ -1296,6 +1296,26 @@ RUNTIME_FUNCTION(Runtime_CreateIterResultObject) {
       value, Object::BooleanValue(*done, isolate));
 }
 
+// proposal-try-expression: { ok: true, value } | { ok: false, error }
+RUNTIME_FUNCTION(Runtime_CreateTryExpressionResult) {
+  HandleScope scope(isolate);
+  DCHECK_EQ(2, args.length());
+  bool is_ok = Object::BooleanValue(*args.at(0), isolate);
+  DirectHandle<Object> payload = args.at(1);
+  Handle<JSObject> result =
+      isolate->factory()->NewJSObject(isolate->object_function());
+  RETURN_FAILURE_ON_EXCEPTION(
+      isolate, Object::SetProperty(isolate, result,
+                                   isolate->factory()->InternalizeUtf8String("ok"),
+                                   isolate->factory()->ToBoolean(is_ok)));
+  RETURN_FAILURE_ON_EXCEPTION(
+      isolate, Object::SetProperty(isolate, result,
+                                   isolate->factory()->InternalizeUtf8String(
+                                       is_ok ? "value" : "error"),
+                                   payload));
+  return *result;
+}
+
 RUNTIME_FUNCTION(Runtime_CreateDataProperty) {
   HandleScope scope(isolate);
   DCHECK_EQ(3, args.length());

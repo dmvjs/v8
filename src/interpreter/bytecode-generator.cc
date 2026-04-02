@@ -6439,6 +6439,36 @@ void BytecodeGenerator::VisitThrow(Throw* expr) {
   builder()->Throw();
 }
 
+void BytecodeGenerator::VisitTryExpression(TryExpression* expr) {
+  builder()->SetExpressionPosition(expr);
+  Register result = register_allocator()->NewRegister();
+
+  BuildTryCatch(
+      [&]() {
+        RegisterList args = register_allocator()->NewRegisterList(2);
+        VisitForAccumulatorValue(expr->expression());
+        builder()
+            ->StoreAccumulatorInRegister(args[1])
+            .LoadTrue()
+            .StoreAccumulatorInRegister(args[0])
+            .CallRuntime(Runtime::kCreateTryExpressionResult, args)
+            .StoreAccumulatorInRegister(result);
+      },
+      [&](Register context) {
+        // Accumulator holds the caught exception on handler entry.
+        RegisterList args = register_allocator()->NewRegisterList(2);
+        builder()
+            ->StoreAccumulatorInRegister(args[1])
+            .LoadFalse()
+            .StoreAccumulatorInRegister(args[0])
+            .CallRuntime(Runtime::kCreateTryExpressionResult, args)
+            .StoreAccumulatorInRegister(result);
+      },
+      catch_prediction());
+
+  builder()->LoadAccumulatorWithRegister(result);
+}
+
 void BytecodeGenerator::VisitPropertyLoad(Register obj, Property* property) {
   if (property->is_optional_chain_link()) {
     DCHECK_NOT_NULL(optional_chaining_null_labels_);

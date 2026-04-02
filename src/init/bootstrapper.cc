@@ -5678,6 +5678,8 @@ void Genesis::InitializeGlobal_js_iterator_join() {
                         Builtin::kIteratorPrototypeJoin, 1, kAdapt);
 }
 
+void Genesis::InitializeGlobal_harmony_try_expression() {}
+
 void Genesis::InitializeGlobal_harmony_shadow_realm() {
   if (!v8_flags.harmony_shadow_realm) return;
   Factory* factory = isolate()->factory();

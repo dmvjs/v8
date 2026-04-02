@@ -393,6 +393,12 @@ void AstTraversalVisitor<Subclass>::VisitThrow(Throw* expr) {
 }
 
 template <class Subclass>
+void AstTraversalVisitor<Subclass>::VisitTryExpression(TryExpression* expr) {
+  PROCESS_EXPRESSION(expr);
+  RECURSE_EXPRESSION(Visit(expr->expression()));
+}
+
+template <class Subclass>
 void AstTraversalVisitor<Subclass>::VisitOptionalChain(OptionalChain* expr) {
   PROCESS_EXPRESSION(expr);
   RECURSE_EXPRESSION(Visit(expr->expression()));

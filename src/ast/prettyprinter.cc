@@ -407,6 +407,10 @@ void CallPrinter::VisitAwait(Await* node) { Find(node->expression()); }
 
 void CallPrinter::VisitThrow(Throw* node) { Find(node->exception()); }
 
+void CallPrinter::VisitTryExpression(TryExpression* node) {
+  Find(node->expression());
+}
+
 void CallPrinter::VisitOptionalChain(OptionalChain* node) {
   Find(node->expression());
 }
@@ -1405,6 +1409,11 @@ void AstPrinter::VisitAwait(Await* node) {
 void AstPrinter::VisitThrow(Throw* node) {
   IndentedScope indent(this, "THROW", node->position());
   Visit(node->exception());
+}
+
+void AstPrinter::VisitTryExpression(TryExpression* node) {
+  IndentedScope indent(this, "TRY-EXPRESSION", node->position());
+  Visit(node->expression());
 }
 
 void AstPrinter::VisitOptionalChain(OptionalChain* node) {

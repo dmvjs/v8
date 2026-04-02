@@ -111,6 +111,7 @@ namespace internal {
   V(TemplateLiteral)            \
   V(ThisExpression)             \
   V(Throw)                      \
+  V(TryExpression)              \
   V(UnaryOperation)             \
   V(VariableProxy)              \
   V(Yield)                      \
@@ -2348,6 +2349,21 @@ class Throw final : public Expression {
 };
 
 
+class TryExpression final : public Expression {
+ public:
+  Expression* expression() const { return expression_; }
+
+ private:
+  friend class AstNodeFactory;
+  friend Zone;
+
+  TryExpression(Expression* expression, int pos)
+      : Expression(pos, kTryExpression), expression_(expression) {}
+
+  Expression* expression_;
+};
+
+
 class FunctionLiteral final : public Expression {
  public:
   enum ParameterFlag : uint8_t {
@@ -3506,6 +3522,10 @@ class AstNodeFactory final {
 
   Throw* NewThrow(Expression* exception, int pos) {
     return zone_->New<Throw>(exception, pos);
+  }
+
+  TryExpression* NewTryExpression(Expression* expression, int pos) {
+    return zone_->New<TryExpression>(expression, pos);
   }
 
   FunctionLiteral* NewFunctionLiteral(

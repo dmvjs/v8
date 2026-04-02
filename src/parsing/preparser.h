@@ -572,6 +572,10 @@ class PreParserFactory {
   PreParserExpression NewAwait(const PreParserExpression& expression, int pos) {
     return PreParserExpression::Default();
   }
+  PreParserExpression NewTryExpression(const PreParserExpression& expression,
+                                       int pos) {
+    return PreParserExpression::Default();
+  }
   PreParserExpression NewYieldStar(const PreParserExpression& iterable,
                                    int pos) {
     return PreParserExpression::Default();

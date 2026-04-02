@@ -1420,6 +1420,7 @@ class ParserBase {
   ExpressionT ParseUnaryOrPrefixExpression();
   ExpressionT ParseAwaitExpression();
   V8_INLINE ExpressionT ParseUnaryExpression();
+  V8_INLINE ExpressionT ParseTryExpression();
   V8_INLINE ExpressionT ParsePostfixExpression();
   V8_NOINLINE ExpressionT ParsePostfixContinuation(ExpressionT expression,
                                                    int lhs_beg_pos);
@@ -3858,6 +3859,17 @@ ParserBase<Impl>::ParseAwaitExpression() {
 
 template <typename Impl>
 typename ParserBase<Impl>::ExpressionT
+ParserBase<Impl>::ParseTryExpression() {
+  // TryExpression :: 'try' UnaryExpression
+  int pos = peek_position();
+  Consume(Token::kTry);
+  CheckStackOverflow();
+  ExpressionT expression = ParseUnaryExpression();
+  return factory()->NewTryExpression(expression, pos);
+}
+
+template <typename Impl>
+typename ParserBase<Impl>::ExpressionT
 ParserBase<Impl>::ParseUnaryExpression() {
   // UnaryExpression ::
   //   PostfixExpression
@@ -3877,6 +3889,7 @@ ParserBase<Impl>::ParseUnaryExpression() {
   if (is_await_allowed() && op == Token::kAwait) {
     return ParseAwaitExpression();
   }
+  if (op == Token::kTry) return ParseTryExpression();
   return ParsePostfixExpression();
 }
 
